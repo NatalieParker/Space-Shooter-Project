@@ -21,7 +21,7 @@ starPos = [
 ]
 
 playerSurface = pygame.image.load(imagesPath + "/player.png").convert_alpha()
-playerXPos = 100
+playerRect = playerSurface.get_frect(center = (WINDOW_WIDTH/2, WINDOW_HEIGHT/2))
 
 while gameRunning:
     for event in pygame.event.get():
@@ -33,8 +33,10 @@ while gameRunning:
     for pos in starPos:
         screen.blit(starSurface, pos)
 
-    playerXPos += 0.1
-    screen.blit(playerSurface, (playerXPos, 400))
+    if playerRect.right < WINDOW_WIDTH:
+        playerRect.left += 0.2
+        
+    screen.blit(playerSurface, playerRect)
     
     pygame.display.update()
 
