@@ -30,7 +30,7 @@ starPos = [
 
 playerSurface = pygame.image.load(imagesPath + "/player.png").convert_alpha()
 playerRect = playerSurface.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
-playerDirection = pygame.math.Vector2(1, 0)
+playerDirection = pygame.math.Vector2()
 playerSpeed = 300
 
 while gameRunning:
@@ -50,9 +50,10 @@ while gameRunning:
     for pos in starPos:
         screen.blit(starSurface, pos)
 
-    # playerRect.x += playerDirection * 0.3
-    # if playerRect.right >= WINDOW_WIDTH - 30 or playerRect.left <= 30:
-    #     playerDirection *= -1
+    keys = pygame.key.get_pressed()
+    playerDirection.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
+    playerDirection.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
+
     playerRect.center += playerDirection * playerSpeed * dt
 
     screen.blit(playerSurface, playerRect)
