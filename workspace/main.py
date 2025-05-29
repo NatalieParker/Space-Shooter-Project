@@ -7,6 +7,8 @@ screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Space Shooter")
 gameRunning = True
 
+clock = pygame.time.Clock()
+
 # surfaces
 imagesPath = "workspace/assets/images"
 
@@ -28,9 +30,12 @@ starPos = [
 
 playerSurface = pygame.image.load(imagesPath + "/player.png").convert_alpha()
 playerRect = playerSurface.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
-playerDirection = 1
+playerDirection = pygame.math.Vector2()
+playerSpeed = 300
 
 while gameRunning:
+    dt = clock.tick() / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
@@ -45,9 +50,16 @@ while gameRunning:
     for pos in starPos:
         screen.blit(starSurface, pos)
 
-    playerRect.x += playerDirection * 0.3
-    if playerRect.right >= WINDOW_WIDTH - 30 or playerRect.left <= 30:
-        playerDirection *= -1
+    keys = pygame.key.get_pressed()
+    keyPressed = pygame.key.get_just_pressed()
+
+    if keyPressed[pygame.K_SPACE]:
+        print("LASER SHOOT")
+
+    playerDirection.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
+    playerDirection.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
+    playerDirection = playerDirection.normalize() if playerDirection else playerDirection
+    playerRect.center += playerDirection * playerSpeed * dt
 
     screen.blit(playerSurface, playerRect)
     
