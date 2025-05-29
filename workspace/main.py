@@ -10,6 +10,12 @@ gameRunning = True
 # surfaces
 imagesPath = "workspace/assets/images"
 
+meteorSurface = pygame.image.load(imagesPath + "/meteor.png").convert_alpha()
+meteorRect = meteorSurface.get_frect(center = (WINDOW_WIDTH/2, WINDOW_HEIGHT/2))
+
+laserSurface = pygame.image.load(imagesPath + "/laser.png")
+laserRect = laserSurface.get_frect(bottomleft = (20, WINDOW_HEIGHT - 20))
+
 starSurface = pygame.image.load(imagesPath + "/star.png").convert_alpha()
 starCount = 20
 starPos = [
@@ -21,7 +27,8 @@ starPos = [
 ]
 
 playerSurface = pygame.image.load(imagesPath + "/player.png").convert_alpha()
-playerXPos = 100
+playerRect = playerSurface.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
+playerDirection = 1
 
 while gameRunning:
     for event in pygame.event.get():
@@ -30,11 +37,19 @@ while gameRunning:
 
     # drawing the game
     screen.fill("darkslateblue")
+
+    screen.blit(meteorSurface, meteorRect)
+
+    screen.blit(laserSurface, laserRect)
+
     for pos in starPos:
         screen.blit(starSurface, pos)
 
-    playerXPos += 0.1
-    screen.blit(playerSurface, (playerXPos, 400))
+    playerRect.x += playerDirection * 0.3
+    if playerRect.right >= WINDOW_WIDTH - 30 or playerRect.left <= 30:
+        playerDirection *= -1
+
+    screen.blit(playerSurface, playerRect)
     
     pygame.display.update()
 
