@@ -53,7 +53,7 @@ while gameRunning:
     keys = pygame.key.get_pressed()
     playerDirection.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
     playerDirection.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
-
+    playerDirection = playerDirection.normalize() if playerDirection else playerDirection
     playerRect.center += playerDirection * playerSpeed * dt
 
     screen.blit(playerSurface, playerRect)
