@@ -6,9 +6,20 @@ class Player(pygame.sprite.Sprite):
         super().__init__(groups)
         self.image = pygame.image.load(imagesPath + "player.png")
         self.rect = self.image.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
+        self.pos = pygame.Vector2()
+        self.speed = 300
 
-    def update(self):
-        print("Ship Updated")
+    def update(self, dt):
+        keys = pygame.key.get_pressed()
+        keyPressed = pygame.key.get_just_pressed()
+
+        if keyPressed[pygame.K_SPACE]:
+            print("LASER SHOOT")
+
+        self.pos.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
+        self.pos.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
+        self.pos = self.pos.normalize() if self.pos else self.pos
+        self.rect.center += self.pos * self.speed * dt # type: ignore
 
 pygame.init()
 WINDOW_WIDTH, WINDOW_HEIGHT = 1280, 720
@@ -39,10 +50,6 @@ starPos = [
 
 allSprites = pygame.sprite.Group()
 player = Player(allSprites)
-# playerSurface = pygame.image.load(imagesPath + "player.png").convert_alpha()
-# playerRect = playerSurface.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
-# playerDirection = pygame.math.Vector2()
-# playerSpeed = 300
 
 while gameRunning:
     dt = clock.tick() / 1000
@@ -51,7 +58,7 @@ while gameRunning:
         if event.type == pygame.QUIT:
             gameRunning = False
 
-    allSprites.update()
+    allSprites.update(dt)
 
     # drawing the game
     screen.fill("darkslateblue")
@@ -62,19 +69,6 @@ while gameRunning:
 
     for pos in starPos:
         screen.blit(starSurface, pos)
-
-    # keys = pygame.key.get_pressed()
-    # keyPressed = pygame.key.get_just_pressed()
-
-    # if keyPressed[pygame.K_SPACE]:
-    #     print("LASER SHOOT")
-
-    # playerDirection.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
-    # playerDirection.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
-    # playerDirection = playerDirection.normalize() if playerDirection else playerDirection
-    # playerRect.center += playerDirection * playerSpeed * dt
-
-    # screen.blit(playerSurface, playerRect)
     
     allSprites.draw(screen)
     pygame.display.update()
