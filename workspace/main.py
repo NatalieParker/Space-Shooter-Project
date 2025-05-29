@@ -21,6 +21,12 @@ class Player(pygame.sprite.Sprite):
         self.pos = self.pos.normalize() if self.pos else self.pos
         self.rect.center += self.pos * self.speed * dt # type: ignore
 
+class Star(pygame.sprite.Sprite):
+    def __init__(self, groups, surf):
+        super().__init__(groups)
+        self.image = surf
+        self.rect = self.image.get_frect(center = (randint(10, WINDOW_WIDTH - self.image.get_width()), randint(10, WINDOW_HEIGHT - self.image.get_height())))
+
 pygame.init()
 WINDOW_WIDTH, WINDOW_HEIGHT = 1280, 720
 screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -38,17 +44,10 @@ meteorRect = meteorSurface.get_frect(center = (WINDOW_WIDTH/2, WINDOW_HEIGHT/2))
 laserSurface = pygame.image.load(imagesPath + "laser.png")
 laserRect = laserSurface.get_frect(bottomleft = (20, WINDOW_HEIGHT - 20))
 
-starSurface = pygame.image.load(imagesPath + "star.png").convert_alpha()
-starCount = 20
-starPos = [
-    (
-        randint(10, WINDOW_WIDTH - starSurface.get_width()), 
-        randint(10, WINDOW_HEIGHT - starSurface.get_height())
-    )
-    for _ in range(20)
-]
-
 allSprites = pygame.sprite.Group()
+starSurf = pygame.image.load(imagesPath + "star.png")
+for i in range(20):
+    Star(allSprites, starSurf)
 player = Player(allSprites)
 
 while gameRunning:
@@ -62,13 +61,6 @@ while gameRunning:
 
     # drawing the game
     screen.fill("darkslateblue")
-
-    screen.blit(meteorSurface, meteorRect)
-
-    screen.blit(laserSurface, laserRect)
-
-    for pos in starPos:
-        screen.blit(starSurface, pos)
     
     allSprites.draw(screen)
     pygame.display.update()
