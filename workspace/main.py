@@ -4,22 +4,39 @@ from random import randint
 class Player(pygame.sprite.Sprite):
     def __init__(self, groups):
         super().__init__(groups)
+
+        #player
         self.image = pygame.image.load(imagesPath + "player.png")
         self.rect = self.image.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
         self.pos = pygame.Vector2()
         self.speed = 300
 
+        #laser
+        self.canShoot = True
+        self.shootTime = 0
+        self.laserDebounce = 400
+
+    def laserTimer(self):
+        if not self.canShoot:
+            currTime = pygame.time.get_ticks()
+            if currTime - self.shootTime >= self.laserDebounce:
+                self.canShoot = True
+
     def update(self, dt):
         keys = pygame.key.get_pressed()
         keyPressed = pygame.key.get_just_pressed()
-
-        if keyPressed[pygame.K_SPACE]:
-            print("LASER SHOOT")
 
         self.pos.y = int(keys[pygame.K_s] or keys[pygame.K_DOWN]) - int(keys[pygame.K_w] or keys[pygame.K_UP])
         self.pos.x = int(keys[pygame.K_d] or keys[pygame.K_RIGHT]) - int(keys[pygame.K_a] or keys[pygame.K_LEFT])
         self.pos = self.pos.normalize() if self.pos else self.pos
         self.rect.center += self.pos * self.speed * dt # type: ignore
+
+        if keyPressed[pygame.K_SPACE] and self.canShoot:
+            print("LASER SHOOT")
+            self.canShoot = False
+            self.shootTime = pygame.time.get_ticks()
+
+        self.laserTimer()
 
 class Star(pygame.sprite.Sprite):
     def __init__(self, groups, surf):
@@ -35,7 +52,7 @@ gameRunning = True
 
 clock = pygame.time.Clock()
 
-# surfaces
+#surfaces
 imagesPath = "workspace/assets/images/"
 
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
@@ -50,18 +67,25 @@ for i in range(20):
     Star(allSprites, starSurf)
 player = Player(allSprites)
 
+#custom event
+meteorEvent = pygame.event.custom_type()
+pygame.time.set_timer(meteorEvent, 1000)
+
 while gameRunning:
     dt = clock.tick() / 1000
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
+        if event.type == meteorEvent:
+            print("SEND METEOR")
 
+    #update game
     allSprites.update(dt)
 
-    # drawing the game
+    #drawing the game
     screen.fill("darkslateblue")
-    
+
     allSprites.draw(screen)
     pygame.display.update()
 
