@@ -14,7 +14,7 @@ class Player(pygame.sprite.Sprite):
         #laser
         self.canShoot = True
         self.shootTime = 0
-        self.laserDebounce = 400
+        self.laserDebounce = 100
 
     def laserTimer(self):
         if not self.canShoot:
@@ -32,11 +32,23 @@ class Player(pygame.sprite.Sprite):
         self.rect.center += self.pos * self.speed * dt # type: ignore
 
         if keyPressed[pygame.K_SPACE] and self.canShoot:
-            print("LASER SHOOT")
+            Laser(laserSurface, self.rect.midtop, allSprites) # type: ignore
             self.canShoot = False
             self.shootTime = pygame.time.get_ticks()
 
         self.laserTimer()
+
+class Laser(pygame.sprite.Sprite):
+    def __init__(self, surf, pos, groups):
+        super().__init__(groups)
+        self.image = surf
+        self.rect = self.image.get_frect(midbottom = pos)
+        self.speed = 700
+
+    def update(self, dt):
+        self.rect.centery -= self.speed * dt # type: ignore
+        if self.rect.bottom < 0: # type: ignore
+            self.kill()
 
 class Star(pygame.sprite.Sprite):
     def __init__(self, groups, surf):
@@ -59,7 +71,6 @@ meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
 meteorRect = meteorSurface.get_frect(center = (WINDOW_WIDTH/2, WINDOW_HEIGHT/2))
 
 laserSurface = pygame.image.load(imagesPath + "laser.png")
-laserRect = laserSurface.get_frect(bottomleft = (20, WINDOW_HEIGHT - 20))
 
 allSprites = pygame.sprite.Group()
 starSurf = pygame.image.load(imagesPath + "star.png")
@@ -77,8 +88,8 @@ while gameRunning:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
-        if event.type == meteorEvent:
-            print("SEND METEOR")
+        # if event.type == meteorEvent:
+            # print("SEND METEOR")
 
     #update game
     allSprites.update(dt)
