@@ -9,7 +9,7 @@ class Player(pygame.sprite.Sprite):
         self.image = pygame.image.load(imagesPath + "player.png")
         self.rect = self.image.get_frect(bottomleft = (30, WINDOW_HEIGHT - 50))
         self.pos = pygame.Vector2()
-        self.speed = 300
+        self.speed = 400
 
         #laser
         self.canShoot = True
@@ -47,7 +47,21 @@ class Laser(pygame.sprite.Sprite):
 
     def update(self, dt):
         self.rect.centery -= self.speed * dt # type: ignore
-        if self.rect.bottom < 0: # type: ignore
+        if self.rect.bottom < 0: #type: ignore
+            self.kill()
+
+class Meteor(pygame.sprite.Sprite):
+    def __init__(self, surf, pos, groups):
+        super().__init__(groups)
+        self.image = surf
+        self.rect = self.image.get_frect(center = pos)
+        self.speed = 300
+        self.startTime = pygame.time.get_ticks()
+        self.lifetime = 2000
+
+    def update(self, dt):
+        self.rect.centery += self.speed * dt # type: ignore
+        if pygame.time.get_ticks() - self.startTime >= self.lifetime:
             self.kill()
 
 class Star(pygame.sprite.Sprite):
@@ -64,16 +78,15 @@ gameRunning = True
 
 clock = pygame.time.Clock()
 
-#surfaces
+#imports
 imagesPath = "workspace/assets/images/"
 
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
-meteorRect = meteorSurface.get_frect(center = (WINDOW_WIDTH/2, WINDOW_HEIGHT/2))
-
 laserSurface = pygame.image.load(imagesPath + "laser.png")
-
-allSprites = pygame.sprite.Group()
 starSurf = pygame.image.load(imagesPath + "star.png")
+
+#sprites
+allSprites = pygame.sprite.Group()
 for i in range(20):
     Star(allSprites, starSurf)
 player = Player(allSprites)
@@ -88,9 +101,9 @@ while gameRunning:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
-        # if event.type == meteorEvent:
-            # print("SEND METEOR")
-
+        if event.type == meteorEvent:
+            Meteor(meteorSurface, (randint(10, WINDOW_WIDTH), randint(-200, -100)), allSprites)
+ 
     #update game
     allSprites.update(dt)
 
