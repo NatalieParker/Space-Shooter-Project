@@ -1,5 +1,5 @@
 import pygame
-from random import randint
+from random import randint, uniform
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, groups):
@@ -55,12 +55,14 @@ class Meteor(pygame.sprite.Sprite):
         super().__init__(groups)
         self.image = surf
         self.rect = self.image.get_frect(center = pos)
-        self.speed = 300
         self.startTime = pygame.time.get_ticks()
         self.lifetime = 2000
 
+        self.speed = randint(200, 300)
+        self.direction = pygame.Vector2( uniform(-0.5, 0.5), 1)
+
     def update(self, dt):
-        self.rect.centery += self.speed * dt # type: ignore
+        self.rect.center += self.direction * self.speed * dt # type: ignore
         if pygame.time.get_ticks() - self.startTime >= self.lifetime:
             self.kill()
 
