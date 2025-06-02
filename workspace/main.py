@@ -116,7 +116,9 @@ while gameRunning:
     screen.fill("darkslateblue")
     allSprites.draw(screen)
 
-    #collisions
+    #player collision
+    if pygame.sprite.spritecollide(player, meteorSprites, False):
+        gameRunning = False
 
     pygame.display.update()
 
