@@ -47,6 +47,8 @@ class Laser(pygame.sprite.Sprite):
 
     def update(self, dt):
         self.rect.centery -= self.speed * dt # type: ignore
+        if (pygame.sprite.spritecollide(self, meteorSprites, True)):
+            self.kill()
         if self.rect.bottom < 0: #type: ignore
             self.kill()
 
@@ -56,7 +58,7 @@ class Meteor(pygame.sprite.Sprite):
         self.image = surf
         self.rect = self.image.get_frect(center = pos)
         self.startTime = pygame.time.get_ticks()
-        self.lifetime = 2000
+        self.lifetime = 5000
 
         self.speed = randint(200, 300)
         self.direction = pygame.Vector2( uniform(-0.5, 0.5), 1)
@@ -89,6 +91,7 @@ starSurf = pygame.image.load(imagesPath + "star.png")
 
 #sprites
 allSprites = pygame.sprite.Group()
+meteorSprites = pygame.sprite.Group()
 for i in range(20):
     Star(allSprites, starSurf)
 player = Player(allSprites)
@@ -104,15 +107,19 @@ while gameRunning:
         if event.type == pygame.QUIT:
             gameRunning = False
         if event.type == meteorEvent:
-            Meteor(meteorSurface, (randint(10, WINDOW_WIDTH), randint(-200, -100)), allSprites)
+            Meteor(meteorSurface, (randint(10, WINDOW_WIDTH), randint(-200, -100)), (allSprites, meteorSprites))
  
     #update game
     allSprites.update(dt)
 
     #drawing the game
     screen.fill("darkslateblue")
-
     allSprites.draw(screen)
+
+    #player collision
+    if pygame.sprite.spritecollide(player, meteorSprites, False):
+        gameRunning = False
+
     pygame.display.update()
 
 pygame.quit()
