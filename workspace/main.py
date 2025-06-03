@@ -84,6 +84,7 @@ clock = pygame.time.Clock()
 
 #imports
 imagesPath = "workspace/assets/images/"
+font = pygame.font.Font(imagesPath + 'Oxanium-Bold.ttf', 40)
 
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
 laserSurface = pygame.image.load(imagesPath + "laser.png")
@@ -99,6 +100,13 @@ player = Player(allSprites)
 #custom event
 meteorEvent = pygame.event.custom_type()
 pygame.time.set_timer(meteorEvent, 1000)
+
+def displayScore():
+    currTime = pygame.time.get_ticks() // 100
+    textSurf = font.render(str(currTime), True, 'white')
+    textRect = textSurf.get_frect(midbottom = (WINDOW_WIDTH/2, WINDOW_HEIGHT - 50))
+    screen.blit(textSurf, textRect)
+    pygame.draw.rect(screen, 'white', textRect.inflate(20, 10).move(0, -7), 5, 10)
 
 while gameRunning:
     dt = clock.tick() / 1000
@@ -120,6 +128,7 @@ while gameRunning:
     if pygame.sprite.spritecollide(player, meteorSprites, False):
         gameRunning = False
 
+    displayScore()
     pygame.display.update()
 
 pygame.quit()
