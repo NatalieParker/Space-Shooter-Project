@@ -48,6 +48,7 @@ class Laser(pygame.sprite.Sprite):
     def update(self, dt):
         self.rect.centery -= self.speed * dt # type: ignore
         if (pygame.sprite.spritecollide(self, meteorSprites, True)):
+            Explosion(allSprites, explosionFrames, self.rect.midtop) # type: ignore
             self.kill()
         if self.rect.bottom < 0: #type: ignore
             self.kill()
@@ -55,18 +56,39 @@ class Laser(pygame.sprite.Sprite):
 class Meteor(pygame.sprite.Sprite):
     def __init__(self, surf, pos, groups):
         super().__init__(groups)
+        self.originalImage = surf
         self.image = surf
         self.rect = self.image.get_frect(center = pos)
+        
         self.startTime = pygame.time.get_ticks()
         self.lifetime = 5000
 
         self.speed = randint(200, 300)
         self.direction = pygame.Vector2( uniform(-0.5, 0.5), 1)
+        self.rotation = 0
+        self.rotationSpeed = randint(20,50)
 
     def update(self, dt):
         self.rect.center += self.direction * self.speed * dt # type: ignore
         if pygame.time.get_ticks() - self.startTime >= self.lifetime:
             self.kill()
+        self.rotation += self.rotationSpeed * dt
+        self.image = pygame.transform.rotozoom(self.originalImage, self.rotation, 1)
+        self.rect = self.image.get_frect(center = self.rect.center) # type: ignore
+
+class Explosion(pygame.sprite.Sprite):
+    def __init__(self, groups, frames, pos):
+        super().__init__(groups)
+        self.frames = frames
+        self.frameIndex = 0
+        self.image = self.frames[self.frameIndex]
+        self.rect = self.image.get_frect(center = pos)
+
+    def update(self, dt):
+        self.frameIndex += 100 * dt
+        if self.frameIndex < len(self.frames):
+            self.image = self.frames[int(self.frameIndex)]
+        else: self.kill()
 
 class Star(pygame.sprite.Sprite):
     def __init__(self, groups, surf):
@@ -89,6 +111,9 @@ font = pygame.font.Font(imagesPath + 'Oxanium-Bold.ttf', 40)
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
 laserSurface = pygame.image.load(imagesPath + "laser.png")
 starSurf = pygame.image.load(imagesPath + "star.png")
+
+explosionFrames = [ pygame.image.load(imagesPath + f"explosion/{i}.png").convert_alpha() for i in range(21) ]
+print(explosionFrames)
 
 #sprites
 allSprites = pygame.sprite.Group()
@@ -125,7 +150,7 @@ while gameRunning:
     allSprites.draw(screen)
 
     #player collision
-    if pygame.sprite.spritecollide(player, meteorSprites, False):
+    if pygame.sprite.spritecollide(player, meteorSprites, True, pygame.sprite.collide_mask):
         gameRunning = False
 
     displayScore()
