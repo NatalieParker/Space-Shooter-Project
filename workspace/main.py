@@ -33,7 +33,6 @@ class Player(pygame.sprite.Sprite):
 
         if keyPressed[pygame.K_SPACE] and self.canShoot:
             Laser(laserSurface, self.rect.midtop, allSprites) # type: ignore
-            laserSound.play()
             self.canShoot = False
             self.shootTime = pygame.time.get_ticks()
 
@@ -49,8 +48,6 @@ class Laser(pygame.sprite.Sprite):
     def update(self, dt):
         self.rect.centery -= self.speed * dt # type: ignore
         if (pygame.sprite.spritecollide(self, meteorSprites, True)):
-            Explosion(allSprites, explosionFrames, self.rect.midtop) # type: ignore
-            explosionSound.play()
             self.kill()
         if self.rect.bottom < 0: #type: ignore
             self.kill()
@@ -58,39 +55,18 @@ class Laser(pygame.sprite.Sprite):
 class Meteor(pygame.sprite.Sprite):
     def __init__(self, surf, pos, groups):
         super().__init__(groups)
-        self.originalImage = surf
         self.image = surf
         self.rect = self.image.get_frect(center = pos)
-        
         self.startTime = pygame.time.get_ticks()
         self.lifetime = 5000
 
         self.speed = randint(200, 300)
         self.direction = pygame.Vector2( uniform(-0.5, 0.5), 1)
-        self.rotation = 0
-        self.rotationSpeed = randint(20,50)
 
     def update(self, dt):
         self.rect.center += self.direction * self.speed * dt # type: ignore
         if pygame.time.get_ticks() - self.startTime >= self.lifetime:
             self.kill()
-        self.rotation += self.rotationSpeed * dt
-        self.image = pygame.transform.rotozoom(self.originalImage, self.rotation, 1)
-        self.rect = self.image.get_frect(center = self.rect.center) # type: ignore
-
-class Explosion(pygame.sprite.Sprite):
-    def __init__(self, groups, frames, pos):
-        super().__init__(groups)
-        self.frames = frames
-        self.frameIndex = 0
-        self.image = self.frames[self.frameIndex]
-        self.rect = self.image.get_frect(center = pos)
-
-    def update(self, dt):
-        self.frameIndex += 100 * dt
-        if self.frameIndex < len(self.frames):
-            self.image = self.frames[int(self.frameIndex)]
-        else: self.kill()
 
 class Star(pygame.sprite.Sprite):
     def __init__(self, groups, surf):
@@ -108,22 +84,10 @@ clock = pygame.time.Clock()
 
 #imports
 imagesPath = "workspace/assets/images/"
-soundPath = "workspace/assets/audio/"
-font = pygame.font.Font(imagesPath + 'Oxanium-Bold.ttf', 40)
 
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
 laserSurface = pygame.image.load(imagesPath + "laser.png")
 starSurf = pygame.image.load(imagesPath + "star.png")
-explosionFrames = [ pygame.image.load(imagesPath + f"explosion/{i}.png").convert_alpha() for i in range(21) ]
-
-gameMusic = pygame.mixer.Sound(soundPath + "game_music.wav")
-gameMusic.set_volume(0.2)
-gameMusic.play(loops= -1)
-laserSound = pygame.mixer.Sound(soundPath + "laser.wav")
-laserSound.set_volume(0.5)
-explosionSound = pygame.mixer.Sound(soundPath + "explosion.wav")
-laserSound.set_volume(0.5)
-damageSound = pygame.mixer.Sound(soundPath + "damage.ogg")
 
 #sprites
 allSprites = pygame.sprite.Group()
@@ -135,13 +99,6 @@ player = Player(allSprites)
 #custom event
 meteorEvent = pygame.event.custom_type()
 pygame.time.set_timer(meteorEvent, 1000)
-
-def displayScore():
-    currTime = pygame.time.get_ticks() // 100
-    textSurf = font.render(str(currTime), True, 'white')
-    textRect = textSurf.get_frect(midbottom = (WINDOW_WIDTH/2, WINDOW_HEIGHT - 50))
-    screen.blit(textSurf, textRect)
-    pygame.draw.rect(screen, 'white', textRect.inflate(20, 10).move(0, -7), 5, 10)
 
 while gameRunning:
     dt = clock.tick() / 1000
@@ -160,10 +117,9 @@ while gameRunning:
     allSprites.draw(screen)
 
     #player collision
-    if pygame.sprite.spritecollide(player, meteorSprites, True, pygame.sprite.collide_mask):
+    if pygame.sprite.spritecollide(player, meteorSprites, False):
         gameRunning = False
 
-    displayScore()
     pygame.display.update()
 
 pygame.quit()
