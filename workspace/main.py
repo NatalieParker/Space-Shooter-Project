@@ -33,6 +33,7 @@ class Player(pygame.sprite.Sprite):
 
         if keyPressed[pygame.K_SPACE] and self.canShoot:
             Laser(laserSurface, self.rect.midtop, allSprites) # type: ignore
+            laserSound.play()
             self.canShoot = False
             self.shootTime = pygame.time.get_ticks()
 
@@ -49,6 +50,7 @@ class Laser(pygame.sprite.Sprite):
         self.rect.centery -= self.speed * dt # type: ignore
         if (pygame.sprite.spritecollide(self, meteorSprites, True)):
             Explosion(allSprites, explosionFrames, self.rect.midtop) # type: ignore
+            explosionSound.play()
             self.kill()
         if self.rect.bottom < 0: #type: ignore
             self.kill()
@@ -106,14 +108,22 @@ clock = pygame.time.Clock()
 
 #imports
 imagesPath = "workspace/assets/images/"
+soundPath = "workspace/assets/audio/"
 font = pygame.font.Font(imagesPath + 'Oxanium-Bold.ttf', 40)
 
 meteorSurface = pygame.image.load(imagesPath + "meteor.png").convert_alpha()
 laserSurface = pygame.image.load(imagesPath + "laser.png")
 starSurf = pygame.image.load(imagesPath + "star.png")
-
 explosionFrames = [ pygame.image.load(imagesPath + f"explosion/{i}.png").convert_alpha() for i in range(21) ]
-print(explosionFrames)
+
+gameMusic = pygame.mixer.Sound(soundPath + "game_music.wav")
+gameMusic.set_volume(0.2)
+gameMusic.play(loops= -1)
+laserSound = pygame.mixer.Sound(soundPath + "laser.wav")
+laserSound.set_volume(0.5)
+explosionSound = pygame.mixer.Sound(soundPath + "explosion.wav")
+laserSound.set_volume(0.5)
+damageSound = pygame.mixer.Sound(soundPath + "damage.ogg")
 
 #sprites
 allSprites = pygame.sprite.Group()
